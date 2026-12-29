@@ -25,7 +25,9 @@ const CUE = {
 };
 const BARE = { grass: [.38, .33], nebula: [2.3, 2.1] };
 // packed files: gzip; 1 = baked light as differences between poses and neighbours, 2 = bytes sorted by place and as differences
-async function bin(url) { const r = await fetch(url.replace(/\.bin$/, '.pak')); if (!r.ok) throw new Error(url + ' ' + r.status); const B = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [mode, n, k] = new Uint32Array(B, 0, 3), a = new Uint8Array(B, 12); if (!mode) return B.slice(12);
+const CDN = 'https://cdn.jsdelivr.net/gh/kalaanakonda/we-are-what-we-do@154894c435181d362b59e2c717ea5b878652036d/', ALL = 43469126; let got = 0, tell = () => {};
+async function pull(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); let n = 0; const c = []; try { for (const d = r.body.getReader(); ;) { const x = await d.read(); if (x.done) break; c.push(x.value); n += x.value.length; got += x.value.length; tell(Math.min(1, got / ALL)); } } catch (e) { got -= n; throw e; } return new Blob(c); }
+async function bin(url) { const u = url.replace(/\.bin$/, '.pak'), z = await pull(CDN + u).catch(() => pull(u)), B = await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [mode, n, k] = new Uint32Array(B, 0, 3), a = new Uint8Array(B, 12); if (!mode) return B.slice(12);
   const o = new Uint8Array(a.length); if (mode === 2) { for (let b = 0, p = 0; b < k; b++) for (let i = 0, v = 0, q = b; i < n; i++, q += k) o[q] = v = v + a[p++] & 255; o.set(a.subarray(n * k), n * k); return o.buffer; }
   const row = new Uint8Array(n); for (let b = 0, p = 0; b < 16; b++) { row.fill(0); for (let l = 0; l < k; l++) for (let i = 0, v = 0, q = l * n * 16 + b; i < n; i++, q += 16) { const d = row[i] = row[i] + a[p++] & 255; o[q] = v = v + d & 255; } } return o.buffer; }
 const TY = { f4: Float32Array, u1: Uint8Array, u4: Uint32Array };
@@ -42,7 +44,7 @@ async function loadGI(name, count) {
   for (let l = 0; l < layers; l++) full.set(d.subarray(l * count * 16, (l + 1) * count * 16), l * 4096 * rows * 4);
   const t = new THREE.DataArrayTexture(full, 4096, rows, layers); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; t.userData = { layers }; return t;
 }
-const loadTex = (u, wrap) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 8; t.premultiplyAlpha = false; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; ok(t); }, undefined, no));
+const loadTex = (u, wrap) => tex1(CDN + u, wrap).catch(() => tex1(u, wrap)), tex1 = (u, wrap) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 8; t.premultiplyAlpha = false; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; ok(t); }, undefined, no));
 
 export class Engine {
   constructor(canvas, { story = false } = {}) { this.story = story; /* story.html: one hand through all layers, see themes/story.js */
@@ -77,8 +79,8 @@ export class Engine {
     const main = this.surf(defs, vs), depth = this.surf({ ...defs, DEPTH: 1 }, vs, S.DEPTH_FS), cube = this.surf({ ...defs, DEPTH: 1, CUBE: 1 }, vs, S.DEPTH_FS); for (const m of [main, depth, cube]) { m.uniforms.tGI.value = gi; m.uniforms.uGIpose = gi.userData.pose ||= { value: V3() }; }
     const o = new THREE.Mesh(geo, main); o.frustumCulled = false; o.userData = { main, depth, cube, geo, dgeo: geo.userData.depth || geo, cgeo: geo.userData.coarse || geo }; o.visible = false; o.renderOrder = ['grass', 'skin', 'bionic', 'muscle', 'bones', 'flakes'].indexOf(name) /* outside in: what is covered is rejected by depth before it is shaded */; this.scene.add(o); this.objs[name] = o; return o;
   }
-  async load(progress = () => {}) {
-    const names = ['skin', 'muscle', 'bionic']; let done = 0; const tick = p => p.then(v => (progress(++done / 14), v));
+  async load(progress = () => {}) { tell = progress;
+    const names = ['skin', 'muscle', 'bionic']; let done = 0; const tick = p => p.then(v => ((++done, 0), v));
     const [sk, noise, alb, nor, rhn, metal, muscle, bone, samples, ...geos] = await Promise.all([tick(fetch('assets/skeleton.json').then(r => r.json())), tick(bin('assets/noise64.bin')), ...['skin_albedo.jpg', 'skin_normal.webp', 'skin_rhn.webp'].map(n => tick(loadTex('assets/tex/' + n))), ...['metal', 'muscle', 'muscle'].map(n => tick(loadTex(`assets/tex/${n}.webp`, true))), tick(loadMesh('samples')), ...names.map(n => tick(loadMesh(n)))]);
     const gis = await Promise.all(names.map((n, i) => tick(loadGI(n, geos[i].attributes.position.count)))); const u = this.u; this.sk = sk; this.layers = gis[0].userData.layers;
     const nt = new THREE.Data3DTexture(new Uint8Array(noise), 64, 64, 64); nt.format = THREE.RGBAFormat; nt.minFilter = nt.magFilter = THREE.LinearFilter; nt.wrapS = nt.wrapT = nt.wrapR = THREE.RepeatWrapping; nt.needsUpdate = true; u.tNoise.value = nt;
