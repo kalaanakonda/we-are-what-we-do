@@ -25,7 +25,7 @@ const CUE = {
 };
 const BARE = { grass: [.38, .33], nebula: [2.3, 2.1] };
 // packed files: gzip; 1 = baked light as differences between poses and neighbours, 2 = bytes sorted by place and as differences
-const cdn = u => (u.endsWith('_gi.pak') ? 'https://cdn.jsdelivr.net/gh/kalaanakonda/we-are-what-we-do@25a2e78d1b09ea9eddf4f6f579ea4eb668bea3b7/' : 'https://cdn.jsdelivr.net/gh/kalaanakonda/we-are-what-we-do@29942743ac63637ea3e73c83bdec1fef93b43e83/') + u, ALL = 43469126; let got = 0, tell = () => {};
+const cdn = u => (u.endsWith('_gi.pak') ? 'https://cdn.jsdelivr.net/gh/kalaanakonda/we-are-what-we-do@b4d97795ebce8e9fbf048182cff2d022e06dcbcf/' : 'https://cdn.jsdelivr.net/gh/kalaanakonda/we-are-what-we-do@29942743ac63637ea3e73c83bdec1fef93b43e83/') + u, ALL = 43469126; let got = 0, tell = () => {};
 async function pull(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); let n = 0; const c = []; try { for (const d = r.body.getReader(); ;) { const x = await d.read(); if (x.done) break; c.push(x.value); n += x.value.length; got += x.value.length; tell(Math.min(1, got / ALL)); } } catch (e) { got -= n; throw e; } return new Blob(c); }
 async function bin(url) { const u = url.replace(/\.bin$/, '.pak'), z = await pull(cdn(u)).catch(() => pull(u)), B = await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [mode, n, k] = new Uint32Array(B, 0, 3), a = new Uint8Array(B, 12); if (!mode) return B.slice(12);
   const o = new Uint8Array(a.length); if (mode === 2) { for (let b = 0, p = 0; b < k; b++) for (let i = 0, v = 0, q = b; i < n; i++, q += k) o[q] = v = v + a[p++] & 255; o.set(a.subarray(n * k), n * k); return o.buffer; }
