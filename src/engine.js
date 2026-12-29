@@ -25,9 +25,9 @@ const CUE = {
 };
 const BARE = { grass: [.38, .33], nebula: [2.3, 2.1] };
 // packed files: gzip; 1 = baked light as differences between poses and neighbours, 2 = bytes sorted by place and as differences
-const CDN = 'https://cdn.jsdelivr.net/gh/kalaanakonda/we-are-what-we-do@154894c435181d362b59e2c717ea5b878652036d/', ALL = 43469126; let got = 0, tell = () => {};
+const cdn = u => (u.endsWith('_gi.pak') ? 'https://cdn.jsdelivr.net/gh/kalaanakonda/we-are-what-we-do@25a2e78d1b09ea9eddf4f6f579ea4eb668bea3b7/' : 'https://cdn.jsdelivr.net/gh/kalaanakonda/we-are-what-we-do@29942743ac63637ea3e73c83bdec1fef93b43e83/') + u, ALL = 43469126; let got = 0, tell = () => {};
 async function pull(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); let n = 0; const c = []; try { for (const d = r.body.getReader(); ;) { const x = await d.read(); if (x.done) break; c.push(x.value); n += x.value.length; got += x.value.length; tell(Math.min(1, got / ALL)); } } catch (e) { got -= n; throw e; } return new Blob(c); }
-async function bin(url) { const u = url.replace(/\.bin$/, '.pak'), z = await pull(CDN + u).catch(() => pull(u)), B = await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [mode, n, k] = new Uint32Array(B, 0, 3), a = new Uint8Array(B, 12); if (!mode) return B.slice(12);
+async function bin(url) { const u = url.replace(/\.bin$/, '.pak'), z = await pull(cdn(u)).catch(() => pull(u)), B = await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [mode, n, k] = new Uint32Array(B, 0, 3), a = new Uint8Array(B, 12); if (!mode) return B.slice(12);
   const o = new Uint8Array(a.length); if (mode === 2) { for (let b = 0, p = 0; b < k; b++) for (let i = 0, v = 0, q = b; i < n; i++, q += k) o[q] = v = v + a[p++] & 255; o.set(a.subarray(n * k), n * k); return o.buffer; }
   const row = new Uint8Array(n); for (let b = 0, p = 0; b < 16; b++) { row.fill(0); for (let l = 0; l < k; l++) for (let i = 0, v = 0, q = l * n * 16 + b; i < n; i++, q += 16) { const d = row[i] = row[i] + a[p++] & 255; o[q] = v = v + d & 255; } } return o.buffer; }
 const TY = { f4: Float32Array, u1: Uint8Array, u4: Uint32Array };
@@ -44,7 +44,7 @@ async function loadGI(name, count) {
   for (let l = 0; l < layers; l++) full.set(d.subarray(l * count * 16, (l + 1) * count * 16), l * 4096 * rows * 4);
   const t = new THREE.DataArrayTexture(full, 4096, rows, layers); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; t.userData = { layers }; return t;
 }
-const loadTex = (u, wrap) => tex1(CDN + u, wrap).catch(() => tex1(u, wrap)), tex1 = (u, wrap) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 8; t.premultiplyAlpha = false; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; ok(t); }, undefined, no));
+const loadTex = (u, wrap) => tex1(cdn(u), wrap).catch(() => tex1(u, wrap)), tex1 = (u, wrap) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 8; t.premultiplyAlpha = false; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; ok(t); }, undefined, no));
 
 export class Engine {
   constructor(canvas, { story = false } = {}) { this.story = story; /* story.html: one hand through all layers, see themes/story.js */
