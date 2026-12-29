@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>We are what we do</title><meta name="description" content="A hand, a line of handwriting, and what is left of us when the work is gone. Scroll."><meta name="theme-color" content="#000"><meta property="og:title" content="We are what we do"><meta property="og:description" content="A hand, a line of handwriting, and what is left of us when the work is gone. Scroll."><meta property="og:type" content="website"><meta property="og:url" content="https://kalaanakonda.github.io/we-are-what-we-do/"><meta property="og:image" content="https://kalaanakonda.github.io/we-are-what-we-do/cover.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@suriadesign"><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<style>
+:root{color-scheme:dark;scrollbar-width:none}::-webkit-scrollbar{display:none}*{box-sizing:border-box}
+body{margin:0;background:#000;overflow-x:hidden}
+#gl{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;display:block;opacity:0;pointer-events:none}.ready #gl{opacity:1;transition:opacity 1.2s}
+#load{position:fixed;left:50%;top:50%;width:180px;height:1px;margin-left:-90px;background:#ffffff1f;transition:opacity .3s}#bar{height:100%;background:#efe6d6;transform:scaleX(0);transform-origin:left;transition:transform .3s}.ready #load{opacity:0}
+/* the words are written in the scene (src/ink.js). Here they only hold the length of the page and speak to screen readers */
+section{height:200vh}h1,h2,p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the bezel at the foot with its tab: the curve of the header on ysuria's own site, turned over */
+@font-face{font-family:Geist;src:url(assets/bar/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+footer{position:fixed;left:50%;bottom:env(safe-area-inset-bottom);width:272px;height:70px;margin-left:-136px;z-index:2;color:#ffffffb3;font:400 13px/20px Geist,ui-sans-serif,system-ui,sans-serif;text-align:center;-webkit-font-smoothing:antialiased;pointer-events:none;opacity:0;transition:opacity 1.2s .4s}.ready footer{opacity:1}
+.edge{position:absolute;inset:0;overflow:visible}footer p{all:unset;display:block;position:relative;padding-top:10px;white-space:nowrap}footer p svg{width:12px;height:12px;vertical-align:-1.5px}
+.me{pointer-events:auto;position:relative;display:inline-flex;align-items:center;gap:6px;padding:2px 8px 4px;color:#fff;font-weight:500;text-decoration:none}.me img{width:18px;height:18px;border-radius:50%;object-fit:cover}.me svg{width:11px;height:11px;opacity:.6;transition:opacity .15s}.me:hover svg{opacity:1}.me:focus-visible{outline:2px solid #fff;outline-offset:1px;border-radius:6px}
+/* over the name the pointer itself turns into this label */
+#tip{position:fixed;left:0;top:0;z-index:3;padding:0 11px;border-radius:99px;background:#fff;color:#0a0a0a;font:500 12px/26px Geist,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;white-space:nowrap;pointer-events:none;opacity:0;scale:.6;transform-origin:50% 100%;transition:opacity .14s,scale .22s cubic-bezier(.2,.9,.3,1.3)}#tip.on{opacity:1;scale:1}@media(hover:hover) and (pointer:fine){.me{cursor:none}}
+.bare main,.bare footer,.bare #tip,.bare #load{display:none}.bare #gl{transition:none!important;opacity:1}
+</style>
+<canvas id="gl" role="img" aria-label="A hand turning in the dark. As you scroll, its skin burns away to muscle, the muscle to a metal hand, the metal dissolves into light, and the skin returns."></canvas><div id="load"><div id="bar"></div></div>
+<main>
+<section data-s="1"><h1>We are what we do.</h1><p>we answer with our jobs.</p></section>
+<section data-s="5.7"><h2>AI learns the work.</h2><p>faster, cheaper, better.</p></section>
+<section data-s="10.2"><h2>Slowly, we lose our jobs.</h2><p>first a task, then a trade.</p></section>
+<section data-s="16.2"><h2>Permanently unemployed.</h2><p>no next job to train for.</p></section>
+<section data-s="20.3"><h2>Work stops being a purpose.</h2><p>the machines don’t need us.</p></section>
+<section data-s="26"><h2>So who are we now?</h2><p>under the title, someone.</p></section>
+<section data-s="32.4"><h2>Someone who can care.</h2><p>for a child, for a friend.</p></section>
+<section data-s="40"><h2>We accept being human.</h2><p>we still need each other.</p></section>
+</main>
+<footer><svg class="edge" width="272" height="70" viewBox="0 0 272 70" aria-hidden="true"><path fill="#000" d="M-4000 59.5H0C26 59.5 20 .5 46 .5H226C252 .5 246 59.5 272 59.5H4272V130H-4000Z"/><path fill="none" stroke="#fff" stroke-opacity=".11" d="M-4000 59.5H0C26 59.5 20 .5 46 .5H226C252 .5 246 59.5 272 59.5H4272"/></svg><p>Crafted with <svg viewBox="0 0 24 24" role="img" aria-label="love"><path fill="#fff" d="M12 21s-9.5-5.6-9.5-12.2A5.3 5.3 0 0 1 12 5.7a5.3 5.3 0 0 1 9.5 3.1C21.5 15.4 12 21 12 21z"/></svg></p><a class="me" href="https://x.com/suriadesign" target="_blank" rel="noopener" aria-label="Yogi Suria, visit on X"><img src="assets/bar/yogi.webp" alt="" width="18" height="18">Yogi Suria<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg></a></footer><div id="tip" aria-hidden="true">Visit on X</div>
+<script type="module" src="src/scroll.js"></script></html>
